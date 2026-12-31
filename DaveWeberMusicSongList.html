@@ -686,7 +686,7 @@
             { title: "Photographs and Memories", artist: "Jim Croce", tags: 'C,D', decade: "1970", electricOnly: false },
             { title: "Piano Man", artist: "Billy Joel", tags: 'C,D,RB', decade: "1970", electricOnly: false },
             // { title: "Picture to Burn", artist: "Taylor Swift", tags: '', decade: "2000", electricOnly: false },
-            { title: "Pink Pony Club", artist: "Chappell Roan", tags: 'A,B,S,T', decade: "2020", electricOnly: false },
+            { title: "Pink Pony Club", artist: "Chappell Roan", tags: 'A,B,R,S,T', decade: "2020", electricOnly: false },
             { title: "Poison & Wine", artist: "The Civil Wars", tags: 'R,Z', decade: "2000", electricOnly: false },
             { title: "Pretty Maids All in a Row", artist: "Eagles", tags: 'D', decade: "1970", electricOnly: true },
             { title: "Pretty Thoughts", artist: "Selena Raj", tags: 'S', decade: "2020", electricOnly: true },
@@ -1012,6 +1012,7 @@
                 $('#chkHideSolo').prop('checked', true);
             }
 
+            let notSinger = getUrlParameter('notSinger')
             let selectedSinger = getUrlParameter('singer');
 
             if (selectedSinger) {
@@ -1045,7 +1046,7 @@
                 } else if (selectedSinger == 'DaveNoTambo') {
                     daveNoTamboSongList();  
                 } else if (selectedSinger == 'FemaleLead') {
-                    femaleLeadSongList();  
+                    femaleLeadSongList(notSinger);  
                 }
             }
             else {
@@ -1356,7 +1357,7 @@
             $("#divPartnerRole").hide();
         }
 
-        function femaleLeadSongList() {
+        function femaleLeadSongList(notSinger) {
 
             $("#ulSongs").empty();
 
@@ -1376,12 +1377,23 @@
                     // No tags at all; include this one
                     includeSong = true;
                 } else {
+                    let femaleSingersWhoSingIt = [];
                     tags.forEach((tagNum, tagIndex) => {
                         if ((tags[tagIndex].length == 1) && (tags[tagIndex] != "C") && (tags[tagIndex] != "D")) {
                             // Found a single digit tag, meaning that is not background vocals, and it's not a solo tag.
-                            includeSong = true;
+                            femaleSingersWhoSingIt.push(tags[tagIndex]);
                         }
                     });
+
+                    if (femaleSingersWhoSingIt.length > 0) {
+                        if (! notSinger) {
+                            includeSong = true;
+                        } else {
+                            if (! arrayContains(femaleSingersWhoSingIt, notSinger)) {
+                                includeSong = true;
+                            }
+                        }
+                    }
                 }
 
                 if (includeSong) {
